@@ -25,6 +25,7 @@ const SERVICE_LINKS = new Map([
 const SERVICE_IDS = new Set(SERVICE_LINKS.values());
 const UUID_PATTERN = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/iu;
 const REVISION_PATTERN = /^[\da-f]{40}$/u;
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/u;
 const isUuid = (value: unknown): value is string =>
   typeof value === 'string' && UUID_PATTERN.test(value);
 
@@ -61,6 +62,7 @@ export const sanitizeAnalyticsEvent = (
     return null;
 
   const properties: Record<string, unknown> = {
+    $geoip_disable: true,
     $lib: 'web',
     $process_person_profile: false,
     analytics_schema_version: 2,
@@ -71,6 +73,11 @@ export const sanitizeAnalyticsEvent = (
     properties['service_id'] = serviceId;
   if (typeof revision === 'string' && REVISION_PATTERN.test(revision))
     properties['app_revision'] = revision;
+  if (
+    typeof input['$lib_version'] === 'string' &&
+    VERSION_PATTERN.test(input['$lib_version'])
+  )
+    properties['$lib_version'] = input['$lib_version'];
   for (const field of [
     'distinct_id',
     '$device_id',
@@ -118,8 +125,11 @@ export const createAnalyticsConfig = (
   // These separate transports bypass event before_send.
   logs: { beforeSend: () => null, captureConsoleLogs: false },
   metrics: { beforeSend: () => null, network: false },
+  // No cookies or localStorage: a visitor is not followed across subdomains.
+  persistence: 'memory',
   person_profiles: 'never',
   rageclick: false,
+  respect_dnt: true,
   save_campaign_params: false,
   save_referrer: false,
 });

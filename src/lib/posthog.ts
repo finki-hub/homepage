@@ -1,24 +1,26 @@
-import { posthog } from 'posthog-js';
-
+import { capture as captureEvent, startAnalytics } from './analytics-client.ts';
 import { createAnalyticsConfig, serviceForLink } from './analytics-privacy.ts';
+
+const DEFAULT_HOST = 'https://eu.i.posthog.com';
 
 const state = { enabled: false, initialized: false };
 
 const capture = (event: string, properties?: Record<string, string>) => {
   if (!state.enabled) return;
   try {
-    posthog.capture(event, properties);
+    captureEvent(event, properties);
   } catch {
     // Analytics must never interrupt the page or a link's native navigation.
     state.enabled = false;
   }
 };
 
+// Primary clicks and middle-click (auxclick button 1) new-tab opens.
 export const observeServiceNavigation = (event: MouseEvent) => {
   if (
     !state.enabled ||
     event.defaultPrevented ||
-    event.button !== 0 ||
+    event.button !== (event.type === 'auxclick' ? 1 : 0) ||
     !(event.target instanceof Element)
   )
     return;
@@ -31,31 +33,41 @@ export const observeServiceNavigation = (event: MouseEvent) => {
   }
 };
 
-export const initPostHog = () => {
+// Resolves once the SDK has loaded (or analytics is off), so tests can await it.
+export const initPostHog = async (): Promise<void> => {
   if (state.initialized) return;
   state.initialized = true;
-  const key = import.meta.env.VITE_POSTHOG_KEY;
-  if (key === undefined || key === '') {
-    return;
-  }
+  const key = import.meta.env.VITE_POSTHOG_KEY?.trim() ?? '';
+  if (key === '') return;
+  // An unset deployment variable arrives as an empty string.
+  const host = import.meta.env.VITE_POSTHOG_HOST?.trim() ?? '';
 
-  try {
-    posthog.init(
-      key,
-      createAnalyticsConfig(
+  state.enabled = true;
+  const loaded = startAnalytics(async () => {
+    try {
+      const { posthog } = await import('posthog-js');
+      posthog.init(
         key,
-        import.meta.env.VITE_POSTHOG_HOST ?? 'https://eu.i.posthog.com',
-        import.meta.env.VITE_APP_REVISION,
-      ),
-    );
-    state.enabled = true;
-    // Single-document homepage, initialized in main.tsx outside React effects.
-    // Hash/section navigation and component remounts are not additional visits.
-    capture('homepage_view');
-    document.addEventListener('click', observeServiceNavigation, {
+        createAnalyticsConfig(
+          key,
+          host === '' ? DEFAULT_HOST : host,
+          import.meta.env.VITE_APP_REVISION,
+        ),
+      );
+      return posthog;
+    } catch (error) {
+      state.enabled = false;
+      throw error;
+    }
+  });
+  // Single-document homepage, initialized in main.tsx outside React effects.
+  // Hash/section navigation and component remounts are not additional visits.
+  // Captured now and queued, so the view keeps its time while the SDK loads.
+  capture('homepage_view');
+  for (const type of ['click', 'auxclick'] as const) {
+    document.addEventListener(type, observeServiceNavigation, {
       passive: true,
     });
-  } catch {
-    state.enabled = false;
   }
+  await loaded;
 };
