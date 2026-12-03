@@ -243,6 +243,7 @@ test('web vitals extension registers when imported and the config enables only v
       'function',
     );
   }
+  Reflect.deleteProperty(extensions, '__PosthogExtensions__');
 });
 
 test('public registry links map to fixed IDs, never destinations or DOM labels', () => {

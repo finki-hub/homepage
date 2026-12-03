@@ -46,9 +46,10 @@ export const initPostHog = async (): Promise<void> => {
   const loaded = startAnalytics(async () => {
     try {
       // The extension is bundled because external scripts are never loaded.
+      // A failed extension chunk only loses web vitals, not the SDK.
       const [{ posthog }] = await Promise.all([
         import('posthog-js'),
-        import('posthog-js/dist/web-vitals.js'),
+        import('posthog-js/dist/web-vitals.js').catch(() => {}),
       ]);
       posthog.init(
         key,
