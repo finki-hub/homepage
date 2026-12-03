@@ -19,6 +19,7 @@ const PRIVATE = 'PRIVATE_TEST_INPUT';
 const COLLATOR = new Intl.Collator('en');
 const PRIVATE_URL = `https://homepage.example/?email=${PRIVATE}&utm_source=${PRIVATE}#${PRIVATE}`;
 const BASE_PROPERTIES = {
+  $geoip_disable: true,
   $lib: 'web',
   $process_person_profile: false,
   analytics_schema_version: 2,
@@ -45,6 +46,9 @@ test('rebuilds both payload levels; trusted fields cannot be overridden', () => 
         $current_url: PRIVATE_URL,
         $device_id: ID,
         $elements: [{ text: PRIVATE }],
+        $geoip_disable: false,
+        $lib: PRIVATE,
+        $lib_version: '1.455.4',
         $referrer: PRIVATE_URL,
         $set: { secret: PRIVATE },
         $set_once: { secret: PRIVATE },
@@ -64,6 +68,7 @@ test('rebuilds both payload levels; trusted fields cannot be overridden', () => 
       properties: {
         ...BASE_PROPERTIES,
         $device_id: ID,
+        $lib_version: '1.455.4',
         app_revision: REVISION,
         distinct_id: ID,
         ...(event === 'service_navigation_intent' && {
@@ -185,7 +190,11 @@ test(
   { timeout: 10_000 },
   // eslint-disable-next-line max-lines-per-function -- One isolated SDK lifecycle through the actual transport.
   async (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+    const START = 1_767_225_600_000;
+    t.mock.timers.enable({
+      apis: ['setTimeout', 'setInterval', 'Date'],
+      now: START,
+    });
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
       value: new URL(PRIVATE_URL),
@@ -203,7 +212,7 @@ test(
         else if (url instanceof URL) requestUrl = url.href;
         else requestUrl = url.url;
         requests.push({ body: options?.body, url: requestUrl });
-        if (requests.length === 3) complete(undefined);
+        if (requests.length === 4) complete(undefined);
         return Promise.resolve(new Response('{}', { status: 200 }));
       },
     );
@@ -229,7 +238,6 @@ test(
           }
           return sanitized;
         },
-        persistence: 'memory',
         request_batching: false,
       }),
     );
@@ -305,18 +313,22 @@ test(
     }
     const { initPostHog, observeServiceNavigation } =
       await import('../src/lib/posthog.ts');
-    initPostHog();
-    initPostHog();
-    assert.equal(listeners.length, 1);
-    assert.deepEqual(listeners[0], [
-      'click',
-      observeServiceNavigation,
-      { passive: true },
+    const loaded = initPostHog();
+    void initPostHog();
+    assert.deepEqual(listeners, [
+      ['click', observeServiceNavigation, { passive: true }],
+      ['auxclick', observeServiceNavigation, { passive: true }],
     ]);
+    // The view is queued until the SDK loads after the first render settles.
+    assert.equal(enriched.length, 0);
+    t.mock.timers.tick(5_000);
+    await loaded;
     assert.equal(
       enriched.filter(({ event }) => event === 'homepage_view').length,
       1,
     );
+    assert.equal(sdk.config.persistence, 'memory');
+    assert.equal(sdk.config.respect_dnt, true);
     for (const field of [
       'autocapture',
       'capture_exceptions',
@@ -372,6 +384,7 @@ test(
       button: number;
       defaultPrevented: boolean;
       target: Anchor;
+      type: string;
     };
     const observe = (event: ClickFixture) => {
       observeServiceNavigation(event as unknown as MouseEvent);
@@ -380,6 +393,7 @@ test(
       button: 0,
       defaultPrevented: false,
       target: new Anchor(`https://learnify.mk/?q=${PRIVATE}#${PRIVATE}`),
+      type: 'click',
     };
     observe(click);
     assert.equal(click.defaultPrevented, false);
@@ -390,8 +404,17 @@ test(
     observe({ ...click, target: new Anchor(PRIVATE_URL) });
     observe({ ...click, defaultPrevented: true });
     observe({ ...click, button: 2 });
+    observe({ ...click, button: 1 });
+    // Middle-click opens in a new tab: counted from auxclick, button 1 only.
+    observe({ ...click, button: 2, type: 'auxclick' });
+    observe({
+      ...click,
+      button: 1,
+      target: new Anchor('https://snimki.finki-hub.com/'),
+      type: 'auxclick',
+    });
     location.hash = PRIVATE;
-    initPostHog();
+    await initPostHog();
     sdk.capture(
       'service_navigation_intent',
       {
@@ -410,11 +433,12 @@ test(
     );
     assert.equal(lastEnriched.$set?.['secret'], PRIVATE_URL);
     await sent;
-    assert.equal(requests.length, 3);
+    assert.equal(requests.length, 4);
     assert.ok(requests.every(({ body }) => typeof body !== 'string'));
     const payloads: Array<{
       event: string;
       properties: Record<string, unknown>;
+      timestamp?: string;
       uuid: string;
     }> = requests.map(({ body, url }) => {
       assert.equal(url.startsWith('https://ingest.example/e/'), true);
@@ -451,6 +475,7 @@ test(
       const allowed = new Set([
         ...Object.keys(BASE_PROPERTIES),
         '$device_id',
+        '$lib_version',
         '$session_id',
         '$window_id',
         'app_revision',
@@ -464,6 +489,9 @@ test(
       assert.equal(event.properties['app_revision'], REVISION);
       assert.equal(event.properties['analytics_schema_version'], 2);
       assert.equal(event.properties['$process_person_profile'], false);
+      assert.equal(event.properties['$geoip_disable'], true);
+      assert.equal(event.properties['$lib'], 'web');
+      assert.equal(event.properties['$lib_version'], sdk.version);
       return event;
     });
     // Capture order is synchronous; independent gzip work may reorder delivery.
@@ -475,6 +503,7 @@ test(
       ['homepage_view', null],
       ['service_navigation_intent', 'learnify'],
       ['service_navigation_intent', 'recordings'],
+      ['service_navigation_intent', 'recordings'],
     ];
     assert.deepEqual(
       approvedCaptures.map(({ event, properties }) => {
@@ -483,11 +512,11 @@ test(
       }),
       expectedCaptures,
     );
-    assert.equal(new Set(approvedCaptures.map(({ uuid }) => uuid)).size, 3);
+    assert.equal(new Set(approvedCaptures.map(({ uuid }) => uuid)).size, 4);
     const payloadsByUuid = new Map(
       payloads.map((payload) => [payload.uuid, payload]),
     );
-    assert.equal(payloadsByUuid.size, 3);
+    assert.equal(payloadsByUuid.size, 4);
     assert.deepEqual(
       approvedCaptures.map(({ uuid }) => {
         const payload = payloadsByUuid.get(uuid);
@@ -496,9 +525,17 @@ test(
       }),
       expectedCaptures,
     );
+    // The queued view keeps its capture time, not the SDK load time.
+    const [view] = approvedCaptures;
+    assert.ok(view);
+    assert.equal(
+      payloadsByUuid.get(view.uuid)?.timestamp,
+      // eslint-disable-next-line unicorn/prefer-temporal -- Compare with the SDK's Date timestamp.
+      new Date(START).toISOString(),
+    );
     sdk.opt_out_capturing();
     observe(click);
-    assert.equal(requests.length, 3);
+    assert.equal(requests.length, 4);
     assert.equal(click.defaultPrevented, false);
     t.mock.method(sdk, 'capture', () => {
       throw new Error('SDK unavailable');
