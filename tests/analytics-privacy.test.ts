@@ -153,6 +153,99 @@ test('unknown events and malformed service IDs/technical metadata cannot carry d
   );
 });
 
+test('web vitals keep only metric values, host and reduced page URLs', () => {
+  const input = {
+    event: '$web_vitals',
+    properties: {
+      $current_url: PRIVATE_URL,
+      $device_id: ID,
+      $host: 'homepage.example',
+      $pathname: `/path?email=${PRIVATE}#${PRIVATE}`,
+      $referrer: PRIVATE_URL,
+      $session_id: ID,
+      $web_vitals_CLS_event: { target: PRIVATE },
+      $web_vitals_CLS_value: 0,
+      $web_vitals_FCP_value: NaN,
+      $web_vitals_INP_value: -1,
+      $web_vitals_LCP_event: { target: PRIVATE, url: PRIVATE_URL },
+      $web_vitals_LCP_value: 1_234.5,
+      $web_vitals_TTFB_value: 5,
+      distinct_id: ID,
+    },
+    uuid: ID,
+  };
+  const sanitized = sanitizeAnalyticsEvent(input, REVISION);
+  assert.deepEqual(sanitized, {
+    event: '$web_vitals',
+    properties: {
+      ...BASE_PROPERTIES,
+      $current_url: 'https://homepage.example/',
+      $device_id: ID,
+      $host: 'homepage.example',
+      $pathname: '/path',
+      $session_id: ID,
+      $web_vitals_CLS_value: 0,
+      $web_vitals_LCP_value: 1_234.5,
+      app_revision: REVISION,
+      distinct_id: ID,
+    },
+    uuid: ID,
+  });
+  assert.equal(JSON.stringify(sanitized).includes(PRIVATE), false);
+});
+
+test('web vitals without a valid metric or with unsafe URLs are reduced or dropped', () => {
+  const vitals = (properties: Record<string, unknown>) =>
+    sanitizeAnalyticsEvent({ event: '$web_vitals', properties, uuid: ID });
+  assert.equal(vitals({ $current_url: PRIVATE_URL }), null);
+  assert.equal(vitals({ $web_vitals_LCP_value: '5' }), null);
+  assert.equal(vitals({ $web_vitals_LCP_value: Infinity }), null);
+  const sanitized = vitals({
+    // eslint-disable-next-line no-script-url -- Verify rejection of a non-HTTP page URL.
+    $current_url: 'javascript:alert(1)',
+    $host: `evil.example/${PRIVATE}`,
+    $pathname: PRIVATE,
+    $web_vitals_FCP_value: 10,
+  });
+  assert.deepEqual(sanitized?.properties, {
+    ...BASE_PROPERTIES,
+    $web_vitals_FCP_value: 10,
+  });
+  // Other events never carry the page fields.
+  const view = sanitizeAnalyticsEvent({
+    event: 'homepage_view',
+    properties: { $current_url: PRIVATE_URL, $host: 'homepage.example' },
+    uuid: ID,
+  });
+  assert.deepEqual(view?.properties, BASE_PROPERTIES);
+});
+
+test('web vitals extension registers when imported and the config enables only values', async () => {
+  const extensions = globalThis as {
+    __PosthogExtensions__?: { postHogWebVitalsCallbacks?: unknown };
+  };
+  // The bundle registers on `window`, which Node lacks; give it a stand-in.
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: globalThis,
+  });
+  try {
+    await import('posthog-js/dist/web-vitals.js');
+  } finally {
+    Reflect.deleteProperty(globalThis, 'window');
+  }
+  const callbacks = extensions.__PosthogExtensions__?.postHogWebVitalsCallbacks;
+  assert.equal(typeof callbacks, 'object');
+  assert.notEqual(callbacks, null);
+  for (const name of ['onCLS', 'onFCP', 'onINP', 'onLCP']) {
+    assert.equal(
+      typeof (callbacks as Record<string, unknown>)[name],
+      'function',
+    );
+  }
+  Reflect.deleteProperty(extensions, '__PosthogExtensions__');
+});
+
 test('public registry links map to fixed IDs, never destinations or DOM labels', () => {
   for (const language of Object.values(translations)) {
     assert.deepEqual(
@@ -334,13 +427,17 @@ test(
       'capture_exceptions',
       'capture_pageview',
       'capture_pageleave',
-      'capture_performance',
       'capture_heatmaps',
       'save_campaign_params',
       'save_referrer',
     ]) {
       assert.equal(sdk.config[field as keyof typeof sdk.config], false);
     }
+    assert.deepEqual(sdk.config.capture_performance, {
+      network_timing: false,
+      web_vitals: true,
+      web_vitals_attribution: false,
+    });
     assert.equal(sdk.config.advanced_disable_flags, true);
     assert.equal(sdk.config.disable_external_dependency_loading, true);
     const sessionRecording = sdk.sessionRecording as

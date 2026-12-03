@@ -33,6 +33,15 @@ export const observeServiceNavigation = (event: MouseEvent) => {
   }
 };
 
+// A failed extension chunk only loses web vitals, not the SDK.
+const loadWebVitals = async () => {
+  try {
+    await import('posthog-js/dist/web-vitals.js');
+  } catch {
+    // Web vitals are optional.
+  }
+};
+
 // Resolves once the SDK has loaded (or analytics is off), so tests can await it.
 export const initPostHog = async (): Promise<void> => {
   if (state.initialized) return;
@@ -45,7 +54,11 @@ export const initPostHog = async (): Promise<void> => {
   state.enabled = true;
   const loaded = startAnalytics(async () => {
     try {
-      const { posthog } = await import('posthog-js');
+      // The extension is bundled because external scripts are never loaded.
+      const [{ posthog }] = await Promise.all([
+        import('posthog-js'),
+        loadWebVitals(),
+      ]);
       posthog.init(
         key,
         createAnalyticsConfig(
