@@ -57,7 +57,7 @@ export const initPostHog = async (): Promise<void> => {
       // The extension is bundled because external scripts are never loaded.
       const [{ posthog }] = await Promise.all([
         import('posthog-js'),
-        import('posthog-js/dist/web-vitals.js').catch(() => {}),
+        loadWebVitals(),
       ]);
       posthog.init(
         key,
