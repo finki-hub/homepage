@@ -45,7 +45,11 @@ export const initPostHog = async (): Promise<void> => {
   state.enabled = true;
   const loaded = startAnalytics(async () => {
     try {
-      const { posthog } = await import('posthog-js');
+      // The extension is bundled because external scripts are never loaded.
+      const [{ posthog }] = await Promise.all([
+        import('posthog-js'),
+        import('posthog-js/dist/web-vitals.js'),
+      ]);
       posthog.init(
         key,
         createAnalyticsConfig(
