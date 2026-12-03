@@ -12,7 +12,6 @@ type Schedule = (run: () => void) => void;
 // Events captured before the SDK finishes loading wait here. The cap bounds
 // memory if loading stalls; the startup window only produces a few events.
 const MAX_QUEUED_EVENTS = 50;
-const IDLE_TIMEOUT_MS = 2_000;
 
 const state: {
   client: AnalyticsClient | undefined;
@@ -20,14 +19,10 @@ const state: {
   queue: QueuedEvent[];
 } = { client: undefined, pending: false, queue: [] };
 
-// Load after the first render settles, so the SDK never delays the page.
-const scheduleIdle: Schedule = (run) => {
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS });
-    return;
-  }
-
-  setTimeout(run, 1);
+// Start loading right away: the import is already off the render path, and
+// waiting longer would lose clicks that navigate away before the SDK is ready.
+const scheduleNow: Schedule = (run) => {
+  run();
 };
 
 // Queues events until the SDK is ready. Without a started client (analytics
@@ -53,8 +48,13 @@ const flush = (client: AnalyticsClient): void => {
   state.client = client;
   state.pending = false;
   // Keep each event's capture time, not the time the SDK finished loading.
+  // One failing event must not drop the rest of the queue.
   for (const { event, properties, timestamp } of state.queue.splice(0)) {
-    client.capture(event, properties, { timestamp });
+    try {
+      client.capture(event, properties, { timestamp });
+    } catch {
+      // Dropped, like a failing capture after loading.
+    }
   }
 };
 
@@ -65,7 +65,7 @@ const discard = (): void => {
 
 export const startAnalytics = async (
   load: () => Promise<AnalyticsClient>,
-  schedule: Schedule = scheduleIdle,
+  schedule: Schedule = scheduleNow,
 ): Promise<void> => {
   if (state.pending || state.client) return;
   state.pending = true;
@@ -82,10 +82,5 @@ export const startAnalytics = async (
     return;
   }
 
-  // A throwing SDK capture stops the queue instead of breaking the page.
-  try {
-    flush(client);
-  } catch {
-    discard();
-  }
+  flush(client);
 };
