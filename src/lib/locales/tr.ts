@@ -99,7 +99,7 @@ export const tr = {
         description:
           'FINKI dersleri hakkında ayrıntılı bilgilere göz atın: ders içerikleri, materyaller ve daha fazlası.',
         name: 'Dersler',
-        url: 'https://predmeti.finki-hub.com',
+        url: 'https://courses.finki-hub.com',
       },
       {
         description:
@@ -111,13 +111,13 @@ export const tr = {
         description:
           'FINKI derslerinin kayıtlarını ve ders çalışma oturumlarını izleyin.',
         name: 'Kayıtlar',
-        url: 'https://snimki.finki-hub.com',
+        url: 'https://recordings.finki-hub.com',
       },
       {
         description:
           'FINKI derslerinin güncel ve geçmiş programlarını tek bir yerden inceleyin.',
         name: 'Ders programları',
-        url: 'https://rasporedi.finki-hub.com',
+        url: 'https://timetables.finki-hub.com',
       },
       {
         description:

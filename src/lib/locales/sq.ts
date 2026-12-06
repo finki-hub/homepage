@@ -99,7 +99,7 @@ export const sq = {
         description:
           'Shfleto informacion të hollësishëm për lëndët e FINKI-t — planprograme, materiale e të tjera.',
         name: 'Lëndët',
-        url: 'https://predmeti.finki-hub.com',
+        url: 'https://courses.finki-hub.com',
       },
       {
         description:
@@ -111,13 +111,13 @@ export const sq = {
         description:
           'Shiko leksione dhe seanca studimi të regjistruara për lëndët e FINKI-t.',
         name: 'Regjistrimet',
-        url: 'https://snimki.finki-hub.com',
+        url: 'https://recordings.finki-hub.com',
       },
       {
         description:
           'Shfleto në një vend oraret aktuale dhe të mëparshme të mësimit në FINKI.',
         name: 'Oraret',
-        url: 'https://rasporedi.finki-hub.com',
+        url: 'https://timetables.finki-hub.com',
       },
       {
         description:

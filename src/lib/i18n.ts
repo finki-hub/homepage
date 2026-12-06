@@ -114,7 +114,7 @@ const dictionaries = {
           description:
             'Browse detailed information about FCSE courses — syllabi, materials, and more.',
           name: 'Courses',
-          url: 'https://predmeti.finki-hub.com',
+          url: 'https://courses.finki-hub.com',
         },
         {
           description:
@@ -126,13 +126,13 @@ const dictionaries = {
           description:
             'Watch recorded lectures and study sessions for FCSE courses.',
           name: 'Recordings',
-          url: 'https://snimki.finki-hub.com',
+          url: 'https://recordings.finki-hub.com',
         },
         {
           description:
             'Browse current and historical FCSE class timetables in one place.',
           name: 'Schedules',
-          url: 'https://rasporedi.finki-hub.com',
+          url: 'https://timetables.finki-hub.com',
         },
         {
           description:
@@ -307,25 +307,25 @@ const dictionaries = {
           description:
             'Прегледај детални информации за предметите на ФИНКИ — наставни програми, материјали и повеќе.',
           name: 'Предмети',
-          url: 'https://predmeti.finki-hub.com',
+          url: 'https://courses.finki-hub.com',
         },
         {
           description:
             'Истражи завршни дипломски или магистерски трудови, пребарувај по тема, ментор или година.',
           name: 'Трудови',
-          url: 'https://trudovi.finki-hub.com',
+          url: 'https://theses.finki-hub.com',
         },
         {
           description:
             'Гледај снимени предавања и сесии за учење за предметите на ФИНКИ.',
           name: 'Снимки',
-          url: 'https://snimki.finki-hub.com',
+          url: 'https://recordings.finki-hub.com',
         },
         {
           description:
             'Прегледај тековни и претходни распореди на часови на ФИНКИ.',
           name: 'Распореди',
-          url: 'https://rasporedi.finki-hub.com',
+          url: 'https://timetables.finki-hub.com',
         },
         {
           description:

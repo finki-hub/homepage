@@ -54,21 +54,16 @@ test('production HTML contains localized defaults before JavaScript runs', async
   assert.ok(html.includes(`property="og:title" content="${metadata.title}"`));
   assert.ok(html.includes(`name="twitter:title" content="${metadata.title}"`));
   assert.equal(html.includes('__LOCALIZED_'), false);
-  assert.ok(html.includes('https://finki-hub.com/favicon-96x96.png'));
+  assert.ok(html.includes('https://finki-hub.com/og-image.png'));
   assert.ok(html.includes('rel="canonical" href="https://finki-hub.com"'));
 });
 
 test('translations preserve resource ordering, repository names and year interpolation', () => {
   const english = translations.en;
-  for (const [language, translation] of Object.entries(translations)) {
-    const expectedPlatformUrls = english.platforms.items.map(({ url }) => url);
-    expectedPlatformUrls[1] =
-      language === 'mk'
-        ? 'https://trudovi.finki-hub.com'
-        : 'https://theses.finki-hub.com';
+  for (const translation of Object.values(translations)) {
     assert.deepEqual(
       translation.platforms.items.map(({ url }) => url),
-      expectedPlatformUrls,
+      english.platforms.items.map(({ url }) => url),
     );
     assert.deepEqual(
       translation.projects.items.map(({ name, tags }) => ({ name, tags })),
