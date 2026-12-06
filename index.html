@@ -14,14 +14,18 @@
       content="__LOCALIZED_DESCRIPTION__" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://finki-hub.com" />
+    <meta property="og:site_name" content="__LOCALIZED_AUTHOR__" />
     <meta property="og:locale" content="__LOCALIZED_LOCALE__" />
-    <meta property="og:image" content="https://finki-hub.com/favicon-96x96.png" />
+    <meta property="og:image" content="https://finki-hub.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="__LOCALIZED_TITLE__" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="__LOCALIZED_TITLE__" />
     <meta name="twitter:description"
       content="__LOCALIZED_DESCRIPTION__" />
-    <meta name="twitter:image" content="https://finki-hub.com/favicon-96x96.png" />
+    <meta name="twitter:image" content="https://finki-hub.com/og-image.png" />
 
     <meta name="theme-color" content="#0a0a0a" />
 
@@ -32,6 +36,31 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://finki-hub.com/#organization",
+            "name": "ФИНКИ Хаб",
+            "alternateName": "FINKI Hub",
+            "url": "https://finki-hub.com/",
+            "logo": "https://finki-hub.com/logo.png",
+            "sameAs": ["https://github.com/finki-hub"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://finki-hub.com/#website",
+            "name": "ФИНКИ Хаб",
+            "url": "https://finki-hub.com/",
+            "inLanguage": "mk",
+            "publisher": { "@id": "https://finki-hub.com/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>

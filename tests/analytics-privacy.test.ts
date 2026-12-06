@@ -507,7 +507,7 @@ test(
     observe({
       ...click,
       button: 1,
-      target: new Anchor('https://snimki.finki-hub.com/'),
+      target: new Anchor('https://recordings.finki-hub.com/'),
       type: 'auxclick',
     });
     location.hash = PRIVATE;
