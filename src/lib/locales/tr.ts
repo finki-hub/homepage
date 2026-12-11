@@ -121,6 +121,12 @@ export const tr = {
       },
       {
         description:
+          'FINKI ve UKIM ücretleri için ödeme makbuzunu doldurup yazdırın veya e-bankacılık bilgilerini kopyalayın.',
+        name: 'Ödemeler',
+        url: 'https://payments.finki-hub.com',
+      },
+      {
+        description:
           'FINKI öğrencileri için özel ders ve rehberlik eşliğinde çalışma desteği.',
         name: 'Learnify',
         url: 'https://learnify.mk',
