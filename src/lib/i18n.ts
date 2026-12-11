@@ -136,6 +136,12 @@ const dictionaries = {
         },
         {
           description:
+            'Fill in and print a payment slip for FCSE and UKIM fees, or copy the details for e-banking.',
+          name: 'Payments',
+          url: 'https://payments.finki-hub.com',
+        },
+        {
+          description:
             'Private tutoring and guided study support for FCSE students.',
           name: 'Learnify',
           url: 'https://learnify.mk',
@@ -326,6 +332,12 @@ const dictionaries = {
             'Прегледај тековни и претходни распореди на часови на ФИНКИ.',
           name: 'Распореди',
           url: 'https://timetables.finki-hub.com',
+        },
+        {
+          description:
+            'Пополни и испечати уплатница за ФИНКИ и УКИМ или копирај ги податоците за е-банкарство.',
+          name: 'Уплатници',
+          url: 'https://payments.finki-hub.com',
         },
         {
           description:

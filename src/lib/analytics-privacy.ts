@@ -12,6 +12,7 @@ import {
 // Only the public entrance links in constants.ts and i18n.ts have a metric.
 const SERVICE_LINKS = new Map([
   ['https://courses.finki-hub.com/', 'courses-listing'],
+  ['https://payments.finki-hub.com/', 'payment-orders'],
   ['https://recordings.finki-hub.com/', 'recordings'],
   ['https://theses.finki-hub.com/', 'theses-listing'],
   ['https://timetables.finki-hub.com/', 'schedules'],

@@ -121,6 +121,12 @@ export const sq = {
       },
       {
         description:
+          'Plotëso dhe printo fletëpagesën për tarifat e FINKI-t dhe UKIM-it ose kopjo të dhënat për e-banking.',
+        name: 'Pagesat',
+        url: 'https://payments.finki-hub.com',
+      },
+      {
+        description:
           'Mësime private dhe udhëzim gjatë studimit për studentët e FINKI-t.',
         name: 'Learnify',
         url: 'https://learnify.mk',
