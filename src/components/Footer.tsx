@@ -1,112 +1,92 @@
-import { Heart } from 'lucide-react';
+import { siDiscord, siGithub } from 'simple-icons';
 
 import { useLanguage } from '@/hooks/useLanguage';
-import { DISCORD_URL, GITHUB_URL } from '@/lib/constants';
+import { DISCORD_URL, GITHUB_URL, LEARNIFY_URL } from '@/lib/constants';
+import { platformIcons } from '@/lib/platform-icons';
 
-import { DiscordIcon } from './icons/DiscordIcon';
-import { GithubIcon } from './icons/GithubIcon';
+const socials = [
+  { href: GITHUB_URL, icon: siGithub },
+  { href: DISCORD_URL, icon: siDiscord },
+];
 
 export const Footer = () => {
-  const { t } = useLanguage();
-  const heart = '❤️';
-  const heartIndex = t.footer.madeWith.indexOf(heart);
-  const afterHeartIndex = heartIndex + heart.length;
-  const nextHeartIndex = t.footer.madeWith.indexOf(heart, afterHeartIndex);
-  const beforeHeartEnd =
-    heartIndex === -1 ? t.footer.madeWith.length : heartIndex;
-  const afterHeartEnd =
-    nextHeartIndex === -1 ? t.footer.madeWith.length : nextHeartIndex;
-  const beforeHeart = t.footer.madeWith.slice(0, beforeHeartEnd);
-  const afterHeart =
-    heartIndex === -1
-      ? ''
-      : t.footer.madeWith.slice(afterHeartIndex, afterHeartEnd);
-
-  const links = [
-    { href: '#projects', label: t.nav.projects },
-    { href: '#community', label: t.nav.community },
-    { href: '#contribute', label: t.nav.contribute },
-  ];
+  const { language, t } = useLanguage();
+  const collator = new Intl.Collator(language);
+  const links = t.platforms.items
+    .flatMap(({ name, url }, index) => {
+      const icon = platformIcons[index];
+      return icon && url !== LEARNIFY_URL
+        ? { href: url, icon, label: name }
+        : [];
+    })
+    .sort((a, b) => collator.compare(a.label, b.label));
 
   return (
-    <footer className="py-12 border-t border-border/50">
-      <div className="container">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Logo & Copyright */}
-          <div className="flex flex-col items-center md:items-start gap-2">
-            <button
-              className="flex items-center gap-2"
-              onClick={() => {
-                scrollTo({ behavior: 'auto', top: 0 });
-              }}
-              type="button"
+    <footer
+      className="mt-8 border-t bg-card [--primary:142_72%_29%] [--ring:var(--primary)] dark:[--primary:142_70%_45%] print:hidden"
+      id="hub-footer"
+    >
+      <div className="mx-auto w-full max-w-[1280px] px-3 sm:px-6 grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 py-5 text-sm text-muted-foreground lg:grid-cols-[auto_1fr_auto]">
+        <a
+          className="-ms-1 inline-flex w-fit items-center gap-1.5 rounded-sm py-1 text-base font-bold tracking-tight text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          href="https://finki-hub.com"
+        >
+          <img
+            alt=""
+            className="size-8 object-contain"
+            height={32}
+            src="/logo.png"
+            width={32}
+          />
+          {t.brand}
+        </a>
+        <div className="col-span-full row-start-2 grid gap-1 text-pretty lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-s lg:ps-5">
+          <p>{t.footer.disclaimer}</p>
+        </div>
+        <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-3">
+          {socials.map(({ href, icon }) => (
+            <a
+              aria-label={icon.title}
+              className="rounded-lg p-2 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              href={href}
+              key={href}
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              <img
-                alt="FINKI Hub Logo"
-                className="w-12 h-12 object-contain"
-                src="/logo.png"
-              />
-              <span className="font-semibold text-lg">{t.brand}</span>
-            </button>
-            <p className="text-xs text-muted-foreground">
-              {t.footer.copyright.replace(
-                '{year}',
-                // eslint-disable-next-line unicorn/prefer-temporal -- no Temporal polyfill is bundled and browser support is still uneven; Date is safe for a static year
-                () => new Date().getFullYear().toString(),
-              )}
-            </p>
-          </div>
-
-          {/* Links */}
-          <nav className="flex flex-wrap items-center justify-center gap-6">
-            {links.map((link) => (
-              <a
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                href={link.href}
-                key={link.href}
+              <svg
+                aria-hidden="true"
+                className="size-5"
+                fill="currentColor"
+                viewBox="0 0 24 24"
               >
-                {link.label}
+                <path d={icon.path} />
+              </svg>
+            </a>
+          ))}
+        </div>
+        <nav
+          aria-label={t.footer.otherPlatforms}
+          className="col-span-full grid gap-y-1 lg:grid-cols-subgrid lg:items-center"
+        >
+          <span className="font-medium">{t.footer.otherPlatforms}</span>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-foreground min-[23rem]:grid-cols-3 md:flex md:flex-wrap md:gap-x-6 lg:col-span-2 lg:ps-5">
+            {links.map(({ href, icon: Icon, label }) => (
+              <a
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-sm py-1.5 font-medium underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                href={href}
+                key={href}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-primary"
+                />
+                {label}
               </a>
             ))}
-          </nav>
-
-          {/* Social */}
-          <div className="flex items-center gap-2">
-            <a
-              aria-label="GitHub"
-              className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
-              href={GITHUB_URL}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <GithubIcon className="w-5 h-5" />
-            </a>
-            <a
-              aria-label="Discord"
-              className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
-              href={DISCORD_URL}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <DiscordIcon className="w-5 h-5" />
-            </a>
           </div>
-        </div>
-
-        {/* Made with love */}
-        <div className="mt-8 pt-8 border-t border-border/50 text-center">
-          <p className="text-xs text-muted-foreground">
-            {beforeHeart}
-            <span className="inline-flex align-middle">
-              <Heart
-                aria-hidden="true"
-                className="size-3 text-destructive fill-current"
-              />
-              <span className="sr-only">{heart}</span>
-            </span>
-            {afterHeart}
-          </p>
-        </div>
+        </nav>
       </div>
     </footer>
   );

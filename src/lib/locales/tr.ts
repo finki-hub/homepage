@@ -39,9 +39,9 @@ export const tr = {
   },
   discord: 'Discord',
   footer: {
-    copyright:
-      '© {year} FINKI Hub. Bağımsız öğrenci platformu. Tüm hakları saklıdır.',
-    madeWith: 'FINKI öğrencileri için ❤️ ile hazırlandı',
+    disclaimer:
+      'FINKI Hub bağımsız bir öğrenci kuruluşudur ve FINKI veya UKIM ile bağlantılı değildir.',
+    otherPlatforms: 'Diğer platformlar',
   },
   hero: {
     badge1: 'Öğrenci girişimi',

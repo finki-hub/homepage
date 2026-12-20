@@ -13,12 +13,22 @@ export const BackToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    let footerVisible = false;
     const handleScroll = () => {
-      setIsVisible(window.scrollY > 500);
+      setIsVisible(window.scrollY > 500 && !footerVisible);
     };
 
+    const footer = document.querySelector('#hub-footer');
+    const observer = new IntersectionObserver(([entry]) => {
+      footerVisible = entry?.isIntersecting ?? false;
+      handleScroll();
+    });
+    if (footer) observer.observe(footer);
+
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => {
+      observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);

@@ -58,7 +58,7 @@ test('production HTML contains localized defaults before JavaScript runs', async
   assert.ok(html.includes('rel="canonical" href="https://finki-hub.com"'));
 });
 
-test('translations preserve resource ordering, repository names and year interpolation', () => {
+test('translations preserve resource ordering, repository names and footer labels', () => {
   const english = translations.en;
   for (const translation of Object.values(translations)) {
     assert.deepEqual(
@@ -69,7 +69,8 @@ test('translations preserve resource ordering, repository names and year interpo
       translation.projects.items.map(({ name, tags }) => ({ name, tags })),
       english.projects.items.map(({ name, tags }) => ({ name, tags })),
     );
-    assert.ok(translation.footer.copyright.includes('{year}'));
+    assert.ok(translation.footer.disclaimer.includes(translation.brand));
+    assert.ok(translation.footer.otherPlatforms.trim());
     assert.equal(
       translation.overview.cards.length,
       english.overview.cards.length,

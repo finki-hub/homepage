@@ -1,14 +1,4 @@
-import {
-  BookOpen,
-  CalendarDays,
-  CreditCard,
-  ExternalLink,
-  GraduationCap,
-  MessagesSquare,
-  Sparkles,
-  Terminal,
-  Video,
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -20,20 +10,10 @@ import {
 } from '@/components/ui/card';
 import { useLanguage } from '@/hooks/useLanguage';
 import { LEARNIFY_DISCORD_URL } from '@/lib/constants';
+import { platformIcons } from '@/lib/platform-icons';
 import { cn } from '@/lib/utils';
 
 import { DiscordIcon } from './icons/DiscordIcon';
-
-const platformIcons = [
-  BookOpen,
-  GraduationCap,
-  Video,
-  CalendarDays,
-  CreditCard,
-  Sparkles,
-  Terminal,
-  MessagesSquare,
-];
 
 export const Platforms = () => {
   const { t } = useLanguage();
