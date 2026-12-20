@@ -39,9 +39,9 @@ export const sq = {
   },
   discord: 'Discord',
   footer: {
-    copyright:
-      '© {year} FINKI Hub. Platformë studentore e pavarur. Të gjitha të drejtat të rezervuara.',
-    madeWith: 'Krijuar me ❤️ për studentët e FINKI-t',
+    disclaimer:
+      'FINKI Hub është një organizatë e pavarur studentore që nuk ka lidhje me FINKI-n ose UKIM-in.',
+    otherPlatforms: 'Platforma të tjera',
   },
   hero: {
     badge1: 'Nismë studentore',

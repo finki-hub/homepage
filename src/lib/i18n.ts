@@ -50,9 +50,9 @@ const dictionaries = {
     discord: 'Discord',
     // Footer
     footer: {
-      copyright:
-        '© {year} FINKI Hub. Independent student platform. All rights reserved.',
-      madeWith: 'Made with ❤️ for students of FCSE',
+      disclaimer:
+        'FINKI Hub is an independent student organization unaffiliated with FCSE or UKIM.',
+      otherPlatforms: 'Other platforms',
     },
     // Hero
     hero: {
@@ -249,9 +249,9 @@ const dictionaries = {
     discord: 'Дискорд',
     // Footer
     footer: {
-      copyright:
-        '© {year} ФИНКИ Хаб. Независна студентска платформа. Сите права се задржани.',
-      madeWith: 'Направено со ❤️ за студентите на ФИНКИ',
+      disclaimer:
+        'ФИНКИ Хаб е независна студентска организација која не е поврзана со ФИНКИ или УКИМ.',
+      otherPlatforms: 'Други платформи',
     },
     // Hero
     hero: {
