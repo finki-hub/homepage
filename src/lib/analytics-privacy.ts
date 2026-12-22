@@ -186,7 +186,6 @@ export const createAnalyticsConfig = (
   disable_capture_url_hashes: true,
   disable_conversations: true,
   disable_external_dependency_loading: true,
-  disable_product_tours: true,
   disable_scroll_properties: true,
   disable_session_recording: true,
   disable_surveys: true,
