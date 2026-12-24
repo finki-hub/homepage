@@ -182,7 +182,7 @@ test('web vitals keep only metric values, host and reduced page URLs', () => {
       $current_url: 'https://homepage.example/',
       $device_id: ID,
       $host: HOST,
-      $pathname: '/path',
+      $pathname: '/:other',
       $session_id: ID,
       $web_vitals_CLS_value: 0,
       $web_vitals_LCP_value: 1_234.5,
@@ -220,6 +220,20 @@ test('pageviews keep the reduced URL and only a referrer category', () => {
       referrer_kind: 'direct',
     },
   );
+});
+
+test('pageviews of an unknown path do not send it', () => {
+  const { properties } =
+    sanitizeAnalyticsEvent({
+      event: '$pageview',
+      properties: {
+        $current_url: `https://homepage.example/${PRIVATE}`,
+        $pathname: `/${PRIVATE}`,
+      },
+      uuid: ID,
+    }) ?? {};
+  assert.equal(properties?.['$current_url'], 'https://homepage.example/:other');
+  assert.equal(properties['$pathname'], '/:other');
 });
 
 test('web vitals without a valid metric or with unsafe URLs are reduced or dropped', () => {

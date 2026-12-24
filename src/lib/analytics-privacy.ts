@@ -32,6 +32,7 @@ const REVISION_PATTERN = /^[\da-f]{40}$/u;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/u;
 const HOST_PATTERN = /^[\d.:a-z-]{1,253}$/iu;
 const QUERY_OR_HASH = /[#?]/u;
+const OTHER_PATH = '/:other';
 const WEB_VITALS = ['CLS', 'FCP', 'INP', 'LCP'];
 const DEVICE_FIELDS = ['$browser', '$device_type', '$os'];
 const MAX_DEVICE_LENGTH = 64;
@@ -64,13 +65,17 @@ const webVitalsValues = (
   return values;
 };
 
+// The site has one page; any other path is a mistyped or foreign one.
+const knownPath = (pathname: string): string =>
+  pathname === '/' ? pathname : OTHER_PATH;
+
 // Origin and path only: the query and fragment can carry visitor data.
 const pageUrl = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
   try {
     const url = new URL(value);
     return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.origin + url.pathname
+      ? url.origin + knownPath(url.pathname)
       : undefined;
   } catch {
     return undefined;
@@ -79,7 +84,7 @@ const pageUrl = (value: unknown): string | undefined => {
 
 const pagePath = (value: unknown): string | undefined =>
   typeof value === 'string' && value.startsWith('/')
-    ? (value.split(QUERY_OR_HASH, 1)[0] ?? '')
+    ? knownPath(value.split(QUERY_OR_HASH, 1)[0] ?? '')
     : undefined;
 
 const pageProperties = (
