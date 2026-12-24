@@ -16,6 +16,7 @@ export const SERVICE = 'homepage';
 // Only the public entrance links in constants.ts and i18n.ts have a metric.
 const SERVICE_LINKS = new Map([
   ['https://courses.finki-hub.com/', 'courses-listing'],
+  ['https://dalieispitna.finki-hub.com/', 'dali-e-ispitna'],
   ['https://payments.finki-hub.com/', 'payment-orders'],
   ['https://recordings.finki-hub.com/', 'recordings'],
   ['https://theses.finki-hub.com/', 'theses-listing'],

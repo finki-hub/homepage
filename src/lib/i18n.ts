@@ -136,6 +136,12 @@ const dictionaries = {
         },
         {
           description:
+            'Check whether exam season or midterm week is underway at FCSE and when it starts or ends.',
+          name: 'Exams',
+          url: 'https://dalieispitna.finki-hub.com',
+        },
+        {
+          description:
             'Fill in and print a payment slip for FCSE and UKIM fees, or copy the details for e-banking.',
           name: 'Payments',
           url: 'https://payments.finki-hub.com',
@@ -332,6 +338,12 @@ const dictionaries = {
             'Прегледај тековни и претходни распореди на часови на ФИНКИ.',
           name: 'Распореди',
           url: 'https://timetables.finki-hub.com',
+        },
+        {
+          description:
+            'Провери дали е во тек испитна сесија или колоквиумска недела на ФИНКИ и кога почнува или завршува.',
+          name: 'Испити',
+          url: 'https://dalieispitna.finki-hub.com',
         },
         {
           description:

@@ -121,6 +121,12 @@ export const tr = {
       },
       {
         description:
+          "FINKI'de sınav döneminin veya vize haftasının devam edip etmediğini, ne zaman başlayıp biteceğini öğrenin.",
+        name: 'Sınavlar',
+        url: 'https://dalieispitna.finki-hub.com',
+      },
+      {
+        description:
           'FINKI ve UKIM ücretleri için ödeme makbuzunu doldurup yazdırın veya e-bankacılık bilgilerini kopyalayın.',
         name: 'Ödemeler',
         url: 'https://payments.finki-hub.com',

@@ -33,7 +33,7 @@ export const Platforms = () => {
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-6 xl:grid-cols-8 max-w-7xl mx-auto">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-7xl mx-auto">
           {t.platforms.items.map((platform, index) => {
             const Icon = platformIcons[index];
             if (!Icon) return null;
@@ -42,9 +42,6 @@ export const Platforms = () => {
               <Card
                 className={cn(
                   'group glass glass-hover card-glow border-border/50 flex flex-col',
-                  'lg:col-span-2',
-                  // Three per row on large screens leaves two at the end: centre them.
-                  index === 6 && 'lg:col-start-2 xl:col-start-auto',
                   isLearnify &&
                     'card-glow-learnify overflow-hidden border-[hsl(28_70%_72%/0.4)] shadow-[0_20px_40px_-34px_hsl(28_88%_52%/0.35)] dark:border-[hsl(28_40%_40%/0.45)] dark:shadow-[0_20px_40px_-34px_hsl(28_88%_52%/0.22)]',
                 )}

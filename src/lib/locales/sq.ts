@@ -121,6 +121,12 @@ export const sq = {
       },
       {
         description:
+          'Kontrollo nëse po zhvillohet afati i provimeve apo java e kolokuiumeve në FINKI dhe kur fillon ose mbaron.',
+        name: 'Provimet',
+        url: 'https://dalieispitna.finki-hub.com',
+      },
+      {
+        description:
           'Plotëso dhe printo fletëpagesën për tarifat e FINKI-t dhe UKIM-it ose kopjo të dhënat për e-banking.',
         name: 'Pagesat',
         url: 'https://payments.finki-hub.com',

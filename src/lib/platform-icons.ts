@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CalendarClock,
   CalendarDays,
   CreditCard,
   GraduationCap,
@@ -14,6 +15,7 @@ export const platformIcons = [
   GraduationCap,
   Video,
   CalendarDays,
+  CalendarClock,
   CreditCard,
   Sparkles,
   Terminal,
