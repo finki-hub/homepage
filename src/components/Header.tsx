@@ -113,7 +113,7 @@ export const Header = () => {
 
           <div className="flex items-center gap-2 lg:hidden">
             <LearnifyButton
-              className="min-h-11"
+              className="min-h-11 max-[360px]:hidden"
               pill
             />
 
