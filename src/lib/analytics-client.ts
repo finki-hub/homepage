@@ -1,7 +1,7 @@
 import type { PostHog } from 'posthog-js';
 
 type AnalyticsClient = Pick<PostHog, 'capture'>;
-type AnalyticsProperties = Record<string, string>;
+type AnalyticsProperties = Record<string, unknown>;
 type QueuedEvent = {
   event: string;
   properties?: AnalyticsProperties;

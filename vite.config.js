@@ -22,8 +22,9 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // Web vitals keep their own chunk, so it can fail on its own.
               name: 'posthog',
-              test: /[/\\]node_modules[/\\]posthog-js[/\\]/u,
+              test: /[/\\]node_modules[/\\]posthog-js[/\\](?!dist[/\\]web-vitals)/u,
             },
           ],
         },

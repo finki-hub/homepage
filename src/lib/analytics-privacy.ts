@@ -1,6 +1,8 @@
 /* eslint-disable camelcase -- PostHog configuration and wire fields use snake_case. */
 import type { CaptureResult, PostHogConfig } from 'posthog-js';
 
+import { sanitizeException } from './analytics-errors.ts';
+import { pageviewReferrerKind } from './analytics-referrer.ts';
 import {
   CHAT_URL,
   DISCORD_URL,
@@ -8,6 +10,8 @@ import {
   LEARNIFY_URL,
   SHELL_URL,
 } from './constants.ts';
+
+export const SERVICE = 'homepage';
 
 // Only the public entrance links in constants.ts and i18n.ts have a metric.
 const SERVICE_LINKS = new Map([
@@ -28,7 +32,10 @@ const REVISION_PATTERN = /^[\da-f]{40}$/u;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/u;
 const HOST_PATTERN = /^[\d.:a-z-]{1,253}$/iu;
 const QUERY_OR_HASH = /[#?]/u;
+const OTHER_PATH = '/:other';
 const WEB_VITALS = ['CLS', 'FCP', 'INP', 'LCP'];
+const DEVICE_FIELDS = ['$browser', '$device_type', '$os'];
+const MAX_DEVICE_LENGTH = 64;
 const isUuid = (value: unknown): value is string =>
   typeof value === 'string' && UUID_PATTERN.test(value);
 
@@ -58,13 +65,17 @@ const webVitalsValues = (
   return values;
 };
 
+// The site has one page; any other path is a mistyped or foreign one.
+const knownPath = (pathname: string): string =>
+  pathname === '/' ? pathname : OTHER_PATH;
+
 // Origin and path only: the query and fragment can carry visitor data.
 const pageUrl = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
   try {
     const url = new URL(value);
     return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.origin + url.pathname
+      ? url.origin + knownPath(url.pathname)
       : undefined;
   } catch {
     return undefined;
@@ -73,10 +84,10 @@ const pageUrl = (value: unknown): string | undefined => {
 
 const pagePath = (value: unknown): string | undefined =>
   typeof value === 'string' && value.startsWith('/')
-    ? (value.split(QUERY_OR_HASH, 1)[0] ?? '')
+    ? knownPath(value.split(QUERY_OR_HASH, 1)[0] ?? '')
     : undefined;
 
-const webVitalsPageProperties = (
+const pageProperties = (
   input: Record<string, unknown>,
 ): Record<string, string> => {
   const properties: Record<string, string> = {};
@@ -110,7 +121,48 @@ const commonProperties = (
   ]) {
     if (isUuid(input[field])) properties[field] = input[field];
   }
+  for (const field of DEVICE_FIELDS) {
+    const value = input[field];
+    if (
+      typeof value === 'string' &&
+      value !== '' &&
+      value.length <= MAX_DEVICE_LENGTH
+    )
+      properties[field] = value;
+  }
   return properties;
+};
+
+// The fields specific to each allowed event; null drops the event.
+const eventProperties = (
+  event: string,
+  input: Record<string, unknown>,
+): null | Record<string, unknown> => {
+  switch (event) {
+    case '$exception':
+      return sanitizeException(input, SERVICE);
+    case '$pageview':
+      return {
+        ...pageProperties(input),
+        referrer_kind: pageviewReferrerKind(input['navigation_type']),
+      };
+    case '$web_vitals': {
+      const vitals = webVitalsValues(input);
+      return Object.keys(vitals).length > 0
+        ? { ...vitals, ...pageProperties(input) }
+        : null;
+    }
+    case 'homepage_view':
+      return {};
+    case 'service_navigation_intent': {
+      const serviceId = input['service_id'];
+      return typeof serviceId === 'string' && SERVICE_IDS.has(serviceId)
+        ? { service_id: serviceId }
+        : null;
+    }
+    default:
+      return null;
+  }
 };
 
 // Rebuild BOTH levels: SDK/caller $set, $set_once and future fields are not safe.
@@ -120,36 +172,20 @@ export const sanitizeAnalyticsEvent = (
   revision: unknown,
 ): CaptureResult | null => {
   if (!event || !isUuid(event.uuid)) return null;
-  if (
-    event.event !== 'homepage_view' &&
-    event.event !== 'service_navigation_intent' &&
-    event.event !== '$web_vitals'
-  )
-    return null;
   const input = event.properties;
-  const isVitals = event.event === '$web_vitals';
-  const vitals = isVitals ? webVitalsValues(input) : {};
-  if (isVitals && Object.keys(vitals).length === 0) return null;
-  const serviceId: unknown = input['service_id'];
-  if (
-    event.event === 'service_navigation_intent' &&
-    (typeof serviceId !== 'string' || !SERVICE_IDS.has(serviceId))
-  )
-    return null;
+  const fields = eventProperties(event.event, input);
+  if (!fields) return null;
 
   const properties: Record<string, unknown> = {
     $geoip_disable: true,
     $lib: 'web',
     $process_person_profile: false,
     analytics_schema_version: 2,
-    service: 'homepage',
+    service: SERVICE,
     token,
+    ...fields,
+    ...commonProperties(input, revision),
   };
-  if (event.event === 'service_navigation_intent')
-    properties['service_id'] = serviceId;
-  else if (isVitals)
-    Object.assign(properties, vitals, webVitalsPageProperties(input));
-  Object.assign(properties, commonProperties(input, revision));
   return {
     event: event.event,
     properties,

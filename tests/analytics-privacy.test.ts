@@ -14,6 +14,7 @@ import { translations } from '../src/lib/i18n.ts';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const REVISION = 'a'.repeat(40);
+const HOST = 'homepage.example';
 const TOKEN = 'test-public-key';
 const PRIVATE = 'PRIVATE_TEST_INPUT';
 const COLLATOR = new Intl.Collator('en');
@@ -101,7 +102,6 @@ test('rebuilds both payload levels; trusted fields cannot be overridden', () => 
 test('unknown events and malformed service IDs/technical metadata cannot carry data', () => {
   for (const event of [
     '$autocapture',
-    '$pageview',
     '$pageleave',
     '$exception',
     '$snapshot',
@@ -159,7 +159,7 @@ test('web vitals keep only metric values, host and reduced page URLs', () => {
     properties: {
       $current_url: PRIVATE_URL,
       $device_id: ID,
-      $host: 'homepage.example',
+      $host: HOST,
       $pathname: `/path?email=${PRIVATE}#${PRIVATE}`,
       $referrer: PRIVATE_URL,
       $session_id: ID,
@@ -181,8 +181,8 @@ test('web vitals keep only metric values, host and reduced page URLs', () => {
       ...BASE_PROPERTIES,
       $current_url: 'https://homepage.example/',
       $device_id: ID,
-      $host: 'homepage.example',
-      $pathname: '/path',
+      $host: HOST,
+      $pathname: '/:other',
       $session_id: ID,
       $web_vitals_CLS_value: 0,
       $web_vitals_LCP_value: 1_234.5,
@@ -192,6 +192,48 @@ test('web vitals keep only metric values, host and reduced page URLs', () => {
     uuid: ID,
   });
   assert.equal(JSON.stringify(sanitized).includes(PRIVATE), false);
+});
+
+test('pageviews keep the reduced URL and only a referrer category', () => {
+  assert.deepEqual(
+    sanitizeAnalyticsEvent({
+      event: '$pageview',
+      properties: {
+        $browser: 'Firefox',
+        $current_url: PRIVATE_URL,
+        $device_type: 'Mobile',
+        $host: HOST,
+        $os: 'x'.repeat(65),
+        $pathname: '/',
+        $referrer: PRIVATE_URL,
+        referrer_kind: PRIVATE,
+      },
+      uuid: ID,
+    })?.properties,
+    {
+      ...BASE_PROPERTIES,
+      $browser: 'Firefox',
+      $current_url: 'https://homepage.example/',
+      $device_type: 'Mobile',
+      $host: HOST,
+      $pathname: '/',
+      referrer_kind: 'direct',
+    },
+  );
+});
+
+test('pageviews of an unknown path do not send it', () => {
+  const { properties } =
+    sanitizeAnalyticsEvent({
+      event: '$pageview',
+      properties: {
+        $current_url: `https://homepage.example/${PRIVATE}`,
+        $pathname: `/${PRIVATE}`,
+      },
+      uuid: ID,
+    }) ?? {};
+  assert.equal(properties?.['$current_url'], 'https://homepage.example/:other');
+  assert.equal(properties['$pathname'], '/:other');
 });
 
 test('web vitals without a valid metric or with unsafe URLs are reduced or dropped', () => {
@@ -214,7 +256,7 @@ test('web vitals without a valid metric or with unsafe URLs are reduced or dropp
   // Other events never carry the page fields.
   const view = sanitizeAnalyticsEvent({
     event: 'homepage_view',
-    properties: { $current_url: PRIVATE_URL, $host: 'homepage.example' },
+    properties: { $current_url: PRIVATE_URL, $host: HOST },
     uuid: ID,
   });
   assert.deepEqual(view?.properties, BASE_PROPERTIES);
@@ -306,7 +348,7 @@ test(
         else if (url instanceof URL) requestUrl = url.href;
         else requestUrl = url.url;
         requests.push({ body: options?.body, url: requestUrl });
-        if (requests.length === 4) complete(undefined);
+        if (requests.length === 5) complete(undefined);
         return Promise.resolve(new Response('{}', { status: 200 }));
       },
     );
@@ -465,7 +507,6 @@ test(
     });
     for (const event of [
       '$autocapture',
-      '$pageview',
       '$pageleave',
       '$snapshot',
       '$identify',
@@ -531,7 +572,7 @@ test(
     );
     assert.equal(lastEnriched.$set?.['secret'], PRIVATE_URL);
     await sent;
-    assert.equal(requests.length, 4);
+    assert.equal(requests.length, 5);
     assert.ok(requests.every(({ body }) => typeof body !== 'string'));
     const payloads: Array<{
       event: string;
@@ -572,12 +613,19 @@ test(
       );
       const allowed = new Set([
         ...Object.keys(BASE_PROPERTIES),
+        '$browser',
+        '$current_url',
         '$device_id',
+        '$device_type',
+        '$host',
         '$lib_version',
+        '$os',
+        '$pathname',
         '$session_id',
         '$window_id',
         'app_revision',
         'distinct_id',
+        'referrer_kind',
         'service_id',
       ]);
       assert.equal(
@@ -595,10 +643,13 @@ test(
     // Capture order is synchronous; independent gzip work may reorder delivery.
     const approvedCaptures = enriched.filter(
       ({ event }) =>
-        event === 'homepage_view' || event === 'service_navigation_intent',
+        event === 'homepage_view' ||
+        event === '$pageview' ||
+        event === 'service_navigation_intent',
     );
     const expectedCaptures = [
       ['homepage_view', null],
+      ['$pageview', null],
       ['service_navigation_intent', 'learnify'],
       ['service_navigation_intent', 'recordings'],
       ['service_navigation_intent', 'recordings'],
@@ -610,11 +661,11 @@ test(
       }),
       expectedCaptures,
     );
-    assert.equal(new Set(approvedCaptures.map(({ uuid }) => uuid)).size, 4);
+    assert.equal(new Set(approvedCaptures.map(({ uuid }) => uuid)).size, 5);
     const payloadsByUuid = new Map(
       payloads.map((payload) => [payload.uuid, payload]),
     );
-    assert.equal(payloadsByUuid.size, 4);
+    assert.equal(payloadsByUuid.size, 5);
     assert.deepEqual(
       approvedCaptures.map(({ uuid }) => {
         const payload = payloadsByUuid.get(uuid);
@@ -633,7 +684,7 @@ test(
     );
     sdk.opt_out_capturing();
     observe(click);
-    assert.equal(requests.length, 4);
+    assert.equal(requests.length, 5);
     assert.equal(click.defaultPrevented, false);
     t.mock.method(sdk, 'capture', () => {
       throw new Error('SDK unavailable');
