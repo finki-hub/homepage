@@ -1,11 +1,16 @@
 import { capture as captureEvent, startAnalytics } from './analytics-client.ts';
-import { createAnalyticsConfig, serviceForLink } from './analytics-privacy.ts';
+import { observeErrors } from './analytics-errors.ts';
+import {
+  createAnalyticsConfig,
+  SERVICE,
+  serviceForLink,
+} from './analytics-privacy.ts';
 
 const DEFAULT_HOST = 'https://eu.i.posthog.com';
 
 const state = { enabled: false, initialized: false };
 
-const capture = (event: string, properties?: Record<string, string>) => {
+const capture = (event: string, properties?: Record<string, unknown>) => {
   if (!state.enabled) return;
   try {
     captureEvent(event, properties);
@@ -77,6 +82,9 @@ export const initPostHog = async (): Promise<void> => {
   // Hash/section navigation and component remounts are not additional visits.
   // Captured now and queued, so the view keeps its time while the SDK loads.
   capture('homepage_view');
+  // The same visit under PostHog's own name, for its web analytics.
+  capture('$pageview');
+  observeErrors(SERVICE, capture);
   for (const type of ['click', 'auxclick'] as const) {
     document.addEventListener(type, observeServiceNavigation, {
       passive: true,
