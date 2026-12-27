@@ -3,12 +3,13 @@ import { Check, LoaderCircle, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useLanguage } from '@/hooks/useLanguage';
+import { formatNumber } from '@/lib/format-number';
 
 import { useDiscordCommunity } from '../hooks/useDiscordCommunity';
 import { DiscordIcon } from './icons/DiscordIcon';
 
 export const Community = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const {
     extraMembersCount,
     hasError,
@@ -63,9 +64,9 @@ export const Community = () => {
 
                       <div>
                         <div className="text-2xl font-semibold leading-none text-foreground">
-                          {isLoading
+                          {isLoading || totalMembersCount === null
                             ? '--'
-                            : (totalMembersCount?.toLocaleString() ?? '--')}
+                            : formatNumber(totalMembersCount, language)}
                         </div>
                         <div className="mt-1 text-xs uppercase tracking-[0.22em] text-muted-foreground">
                           {t.community.totalMembersLabel}
@@ -133,7 +134,7 @@ export const Community = () => {
                         <span className="inline-block h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_18px_hsl(var(--glow-primary)/0.6)]" />
                         <span className="truncate">
                           <span className="font-semibold text-foreground">
-                            {onlineCount.toLocaleString()}
+                            {formatNumber(onlineCount, language)}
                           </span>{' '}
                           {t.community.onlineLabel}
                         </span>

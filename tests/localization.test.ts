@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { build } from 'vite';
 
+import { formatNumber } from '../src/lib/format-number.ts';
 import { isLanguage, languageNames, translations } from '../src/lib/i18n.ts';
+
+const NO_BREAK_SPACE = '\u{A0}';
 
 test('only available languages are accepted from browser storage', () => {
   for (const language of Object.keys(translations)) {
@@ -80,4 +83,10 @@ test('translations preserve resource ordering, repository names and footer label
       english.community.features.length,
     );
   }
+});
+
+test('numbers use Macedonian and Albanian separators without locale data', (context) => {
+  context.mock.method(Intl.NumberFormat, 'supportedLocalesOf', () => []);
+  assert.equal(formatNumber(12_345, 'mk'), '12.345');
+  assert.equal(formatNumber(12_345, 'sq'), `12${NO_BREAK_SPACE}345`);
 });

@@ -235,8 +235,8 @@ const dictionaries = {
       totalMembersLabel: 'Членови',
       voiceChannels: 'Гласовни канали',
       widgetError:
-        'Податоците во живо од Дискорд моментално не се достапни. Линкот за покана сe уште работи.',
-      widgetLoading: 'Се вчитува Discord активноста...',
+        'Податоците во живо од Дискорд моментално не се достапни. Линкот за покана сè уште работи.',
+      widgetLoading: 'Се вчитува активноста на Дискорд...',
     },
     // Contributions
     contribute: {
@@ -256,7 +256,7 @@ const dictionaries = {
     // Hero
     hero: {
       badge1: 'Студентска иницијатива',
-      badge2: 'Open Source',
+      badge2: 'Отворен код',
       cta: 'Истражи платформи',
       ctaSecondary: 'Приклучи се на Дискорд',
       subtitle:
@@ -378,7 +378,7 @@ const dictionaries = {
           description:
             'Дискорд бот со команди за брз пристап до информации и нотификации.',
           details:
-            'Користи /help, /faq, /link, /prompt команди. Прима нотификации за огласна табла, SIC и пракси.',
+            'Користи /help, /faq, /link, /prompt команди. Примај нотификации за огласна табла, СИЦ и пракси.',
           name: 'discord-bot',
           tags: ['Node.js', 'TypeScript', 'discord.js'],
         },
@@ -392,7 +392,7 @@ const dictionaries = {
         },
       ],
       moreProjects: 'Погледни ги сите проекти на GitHub',
-      repoButton: 'Repo',
+      repoButton: 'Репозиториум',
       subtitle: 'Главни алатки создадени од заедницата',
       title: 'Проекти',
     },

@@ -104,7 +104,7 @@ export const sq = {
       {
         description:
           'Shfleto punimet e përfunduara të diplomës në nivelin bachelor ose master dhe kërko sipas temës, mentorit ose vitit.',
-        name: 'Punime diplome',
+        name: 'Punimet',
         url: 'https://theses.finki-hub.com',
       },
       {
