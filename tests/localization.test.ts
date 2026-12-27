@@ -88,5 +88,6 @@ test('translations preserve resource ordering, repository names and footer label
 test('numbers use Macedonian and Albanian separators without locale data', (context) => {
   context.mock.method(Intl.NumberFormat, 'supportedLocalesOf', () => []);
   assert.equal(formatNumber(12_345, 'mk'), '12.345');
+  assert.equal(formatNumber(1_234, 'sq'), '1234');
   assert.equal(formatNumber(12_345, 'sq'), `12${NO_BREAK_SPACE}345`);
 });

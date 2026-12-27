@@ -384,7 +384,7 @@ const dictionaries = {
         },
         {
           description:
-            'RAG-базиран chatbot за интелигентни одговори на прашања.',
+            'RAG-базиран чат-бот за интелигентни одговори на прашања.',
           details:
             'Користи retrieval-augmented generation за да одговара на прашања базирани на собраните податоци.',
           name: 'chat-bot',
