@@ -121,7 +121,7 @@ export const tr = {
       },
       {
         description:
-          'FINKI ve UKIM ücretleri için ödeme makbuzunu doldurup yazdırın veya e-bankacılık bilgilerini kopyalayın.',
+          'FINKI ve UKIM ücretleri için ödeme emrini doldurup yazdırın veya e-bankacılık bilgilerini kopyalayın.',
         name: 'Ödemeler',
         url: 'https://payments.finki-hub.com',
       },
